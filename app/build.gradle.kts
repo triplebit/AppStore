@@ -40,17 +40,17 @@ android {
     namespace = "app.grapheneos.apps"
 
     defaultConfig {
-        applicationId = "app.grapheneos.apps"
+        applicationId = "org.triplebit.apps"
         minSdk = 31
         targetSdk = 37
         versionCode = 37
         versionName = versionCode.toString()
 
         buildConfigField(String::class.java.name, "REPO_BASE_URL",
-            "\"${System.getenv("REPO_BASE_URL") ?: "https://apps.grapheneos.org"}\"")
+            "\"${System.getenv("REPO_BASE_URL") ?: "https://apps.triplebit.org"}\"")
 
         buildConfigField(String::class.java.name, "REPO_PUBLIC_KEY", "\"${
-            System.getenv("REPO_PUBLIC_KEY") ?: "RWQtZwEu1br1lMh911L3yPOs97cQb9LOks/ALBbqGl21ul695ocWR/ir"
+            System.getenv("REPO_PUBLIC_KEY") ?: "RWTZsXj+e7nMK8fJcmP7MPXJDIQpAr13ULaV2kC2v3FPI0zoLNhQrdFy"
         }\"")
 
         buildConfigField(String::class.java.name, "REPO_KEY_VERSION",

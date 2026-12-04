@@ -18,13 +18,23 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- The box glyph is 20 units tall on its 24-unit grid. This scale makes it exactly as tall
+         as upstream's icon (15.5 units at 3.1397142), centred on (54, 54). -->
     <group
-        android:scaleX="3.1397142"
-        android:scaleY="3.1397142"
-        android:translateX="16.32343"
-        android:translateY="16.32343">
+        android:scaleX="2.4332785"
+        android:scaleY="2.4332785"
+        android:translateX="24.800658"
+        android:translateY="24.800658">
+        <!-- The two faces are skewed in the source SVG. Their corners are written out in the
+             glyph's coordinates instead of nesting rotated and scaled groups. -->
         <path
-            android:fillColor="#000000"
-            android:pathData="M19,14.87V9.13c0,-0.72 -0.38,-1.38 -1,-1.73l-5,-2.88c-0.31,-0.18 -0.65,-0.27 -1,-0.27s-0.69,0.09 -1,0.27L6,7.39C5.38,7.75 5,8.41 5,9.13v5.74c0,0.72 0.38,1.38 1,1.73l5,2.88c0.31,0.18 0.65,0.27 1,0.27s0.69,-0.09 1,-0.27l5,-2.88C18.62,16.25 19,15.59 19,14.87zM11,17.17l-4,-2.3v-4.63l4,2.33V17.17zM12,10.84L8.04,8.53L12,6.25l3.96,2.28L12,10.84zM17,14.87l-4,2.3v-4.6l4,-2.33V14.87z" />
+            android:fillColor="#00FFFF"
+            android:pathData="M4.90496,8.83415L11.59600,12.43037L11.07706,20.00887L4.38601,16.41265Z" />
+        <path
+            android:fillColor="#FF0000"
+            android:pathData="M19.01919,9.03298L12.42033,12.27595L12.74747,19.62135L19.34634,16.37838Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M11,19.43L11,12.58L5,9.1L5,15.95L11,19.43ZM13,19.43L19,15.95L19,9.1L13,12.57L13,19.43ZM11,21.73L4,17.7C3.687,17.52 3.44,17.28 3.26,16.98C3.087,16.673 3,16.34 3,15.98L3,8.02C3,7.653 3.087,7.32 3.26,7.02C3.433,6.72 3.68,6.48 4,6.3L11,2.27C11.32,2.09 11.653,2 12,2C12.353,2 12.687,2.09 13,2.27L20,6.3C20.32,6.48 20.567,6.72 20.74,7.02C20.913,7.32 21,7.653 21,8.02L21,15.97C21,16.337 20.913,16.67 20.74,16.97C20.567,17.27 20.32,17.513 20,17.7L13,21.73C12.687,21.91 12.353,22 12,22C11.647,22 11.313,21.91 11,21.73ZM16,8.53L17.93,7.43L12,4L10.05,5.13L16,8.52L16,8.53ZM12,10.86L13.95,9.73L8.03,6.3L6.08,7.43L12,10.85L12,10.86Z" />
     </group>
 </vector>

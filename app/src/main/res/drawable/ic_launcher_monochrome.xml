@@ -1,0 +1,32 @@
+<!--
+  Copyright (C) 2021 Google Inc.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+  Unless required by applicable law or agreed to in writing, software
+
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Themed icons use only the outline: the coloured faces would merge with it into a blob.
+         Same scale and position as the foreground. -->
+    <group
+        android:scaleX="2.4332785"
+        android:scaleY="2.4332785"
+        android:translateX="24.800658"
+        android:translateY="24.800658">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M11,19.43L11,12.58L5,9.1L5,15.95L11,19.43ZM13,19.43L19,15.95L19,9.1L13,12.57L13,19.43ZM11,21.73L4,17.7C3.687,17.52 3.44,17.28 3.26,16.98C3.087,16.673 3,16.34 3,15.98L3,8.02C3,7.653 3.087,7.32 3.26,7.02C3.433,6.72 3.68,6.48 4,6.3L11,2.27C11.32,2.09 11.653,2 12,2C12.353,2 12.687,2.09 13,2.27L20,6.3C20.32,6.48 20.567,6.72 20.74,7.02C20.913,7.32 21,7.653 21,8.02L21,15.97C21,16.337 20.913,16.67 20.74,16.97C20.567,17.27 20.32,17.513 20,17.7L13,21.73C12.687,21.91 12.353,22 12,22C11.647,22 11.313,21.91 11,21.73ZM16,8.53L17.93,7.43L12,4L10.05,5.13L16,8.52L16,8.53ZM12,10.86L13.95,9.73L8.03,6.3L6.08,7.43L12,10.85L12,10.86Z" />
+    </group>
+</vector>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">App Store</string>
+    <string name="app_name">Triplebit Apps</string>
 
     <string name="pkg_status_disabled">Disabled</string>
     <string name="pkg_status_update_available">Update available (%1$s)</string>
@@ -30,8 +30,8 @@
     <string name="pkg_release_notes">Release notes</string>
     <string name="pkg_dependencies">Dependencies</string>
 
-    <string name="pkg_source_grapheneos">GrapheneOS</string>
-    <string name="pkg_source_grapheneos_build">GrapheneOS build</string>
+    <string name="pkg_source_grapheneos">Triplebit</string>
+    <string name="pkg_source_grapheneos_build">Triplebit build</string>
     <string name="pkg_source_mirror">Mirror</string>
     <string name="pkg_source_google">Google (mirror)</string>
 
