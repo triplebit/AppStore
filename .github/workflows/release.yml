@@ -17,6 +17,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_APK: app/build/outputs/apk/release/app-release.apk
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,48 +29,39 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      # Also before any secret is read, so a bad configuration or tag costs nothing.
-      - name: Verify release configuration
-        id: version
-        env:
-          TAG: ${{ github.ref_name }}
-          REF_TYPE: ${{ github.ref_type }}
+      # The checks down to the tag also run before any secret is read, so a bad
+      # configuration or tag costs nothing.
+      - name: Check signing certificate pin
         run: |
-          FAILED=0
           if [ -z "$SIGNING_CERT_SHA256" ]; then
             echo "::error::SIGNING_CERT_SHA256 is not set in .github/workflows/release.yml. See README.md."
-            FAILED=1
+            exit 1
           fi
-          # A client built with the wrong key can never read the repository again,
-          # not even to fetch its own fix, so compare with the key the repository
-          # verifies its signatures against.
-          if grep -q REPLACE_WITH_APPS_0_PUB app/build.gradle.kts; then
-            echo "::error::app/build.gradle.kts still has the REPO_PUBLIC_KEY placeholder. Replace REPLACE_WITH_APPS_0_PUB with the second line of apps.0.pub from triplebit/apps.triplebit.org."
-            FAILED=1
-          else
-            REPO_KEY=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/triplebit/apps.triplebit.org/main/apps.0.pub | sed -n 2p)
-            if [ -z "$REPO_KEY" ]; then
-              echo "::error::Could not read apps.0.pub from triplebit/apps.triplebit.org to check REPO_PUBLIC_KEY against it."
-              FAILED=1
-            elif ! grep -qF "\"${REPO_KEY}\"" app/build.gradle.kts; then
-              echo "::error::REPO_PUBLIC_KEY in app/build.gradle.kts is not the second line of apps.0.pub in triplebit/apps.triplebit.org."
-              FAILED=1
-            fi
+
+      - name: Fetch repository public key
+        run: curl -fsSL --retry 3 -o "${RUNNER_TEMP}/apps.0.pub" https://raw.githubusercontent.com/triplebit/apps.triplebit.org/main/apps.0.pub
+
+      # A client built with the wrong key can never read the repository again,
+      # not even to fetch its own fix, so compare with the key the repository
+      # verifies its signatures against.
+      - name: Check repository public key
+        run: |
+          REPO_KEY=$(sed -n 2p "${RUNNER_TEMP}/apps.0.pub")
+          if [ -z "$REPO_KEY" ] || ! grep -qF "\"${REPO_KEY}\"" app/build.gradle.kts; then
+            echo "::error::REPO_PUBLIC_KEY in app/build.gradle.kts is not the second line of apps.0.pub in triplebit/apps.triplebit.org."
+            exit 1
           fi
+
+      - name: Verify version matches tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
           VERSION_CODE=$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)$/\1/p' app/build.gradle.kts)
-          if [ "$REF_TYPE" != "tag" ]; then
-            echo "::error::'${TAG}' is not a tag. A release runs from the tag v<versionCode>."
-            FAILED=1
-          elif [ "$TAG" != "v${VERSION_CODE}" ]; then
+          if [ "$TAG" != "v${VERSION_CODE}" ]; then
             echo "::error::Version mismatch: versionCode in app/build.gradle.kts is ${VERSION_CODE}, so the release tag must be v${VERSION_CODE}, not ${TAG}."
-            FAILED=1
-          fi
-          if [ "$FAILED" -ne 0 ]; then
             exit 1
           fi
           echo "versionCode ${VERSION_CODE} matches tag ${TAG}."
-          APPLICATION_ID=$(sed -n 's/^[[:space:]]*applicationId = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          echo "application-id=${APPLICATION_ID}" >> "$GITHUB_OUTPUT"
 
       # No cache: a release build must not restore a dependency cache that
       # another run could have written.
@@ -84,10 +77,11 @@ jobs:
         run: |
           rustup toolchain install
           rustup target add aarch64-linux-android x86_64-linux-android
-      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370"
+      - name: Install NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370"
 
       # Loaded as late as possible and as step outputs, so the toolchain steps
-      # above never see the key and only the next step is handed it.
+      # above never see the key and only the steps that name a value are handed it.
       - name: Load signing secrets
         id: op
         uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
@@ -101,15 +95,14 @@ jobs:
           ANDROID_KEY_ALIAS: op://triplebit-apps-client-ci/android-signing/ANDROID_KEY_ALIAS
           ANDROID_KEY_PASSWORD: op://triplebit-apps-client-ci/android-signing/ANDROID_KEY_PASSWORD
 
-      - name: Prepare release keystore
+      # Gradle reads keystore.properties as ISO-8859-1 and drops leading
+      # whitespace, so anything else would reach the keystore changed.
+      - name: Check signing values
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ steps.op.outputs.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ steps.op.outputs.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ steps.op.outputs.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ steps.op.outputs.ANDROID_KEY_PASSWORD }}
         run: |
-          # Gradle reads keystore.properties as ISO-8859-1 and drops leading
-          # whitespace, so anything else would reach the keystore changed.
           LC_ALL=C
           for VALUE in "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD"; do
             if [[ -z "$VALUE" || "$VALUE" == [[:space:]]* || "$VALUE" == *[^\ -~]* ]]; then
@@ -117,12 +110,25 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Write release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ steps.op.outputs.ANDROID_KEYSTORE_BASE64 }}
+        run: |
           umask 077
-          KEYSTORE_PATH="${RUNNER_TEMP}/release.keystore"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
-          # java.util.Properties reads a backslash as an escape, so a literal one must be doubled.
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "${RUNNER_TEMP}/release.keystore"
+
+      # java.util.Properties reads a backslash as an escape, so a literal one
+      # must be doubled.
+      - name: Write keystore.properties
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ steps.op.outputs.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ steps.op.outputs.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ steps.op.outputs.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
           {
-            printf 'storeFile=%s\n' "$KEYSTORE_PATH"
+            printf 'storeFile=%s\n' "${RUNNER_TEMP}/release.keystore"
             printf 'storePassword=%s\n' "${ANDROID_KEYSTORE_PASSWORD//\\/\\\\}"
             printf 'keyAlias=%s\n' "${ANDROID_KEY_ALIAS//\\/\\\\}"
             printf 'keyPassword=%s\n' "${ANDROID_KEY_PASSWORD//\\/\\\\}"
@@ -136,47 +142,59 @@ jobs:
         if: always()
         run: rm -f keystore.properties "${RUNNER_TEMP}/release.keystore"
 
-      # Without a usable keystore Gradle leaves the APK unsigned, and a wrong
-      # keystore in 1Password would publish under the wrong identity.
-      - name: Verify signing certificate
+      - name: Find apksigner
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           if [ -z "$APKSIGNER" ]; then
             echo "::error::No apksigner found under ${ANDROID_HOME}/build-tools."
             exit 1
           fi
-          APK=app/build/outputs/apk/release/app-release.apk
-          if ! CERTS=$("$APKSIGNER" verify --print-certs "$APK"); then
-            echo "::error::${APK} is missing or not validly signed. Check the android-signing item in 1Password."
+          dirname "$APKSIGNER" >> "$GITHUB_PATH"
+
+      # Without a usable keystore Gradle leaves the APK unsigned.
+      - name: Verify APK signature
+        run: |
+          if ! apksigner verify --print-certs "$RELEASE_APK" > "${RUNNER_TEMP}/certs.txt"; then
+            echo "::error::${RELEASE_APK} is missing or not validly signed. Check the android-signing item in 1Password."
             exit 1
           fi
-          # The app repository publishes the v4 signature next to the APK.
-          if [ ! -f "${APK}.idsig" ]; then
-            echo "::error::${APK}.idsig is missing. The release signing config must keep enableV4Signing."
+
+      # The app repository publishes the v4 signature next to the APK.
+      - name: Check v4 signature
+        run: |
+          if [ ! -f "${RELEASE_APK}.idsig" ]; then
+            echo "::error::${RELEASE_APK}.idsig is missing. The release signing config must keep enableV4Signing."
             exit 1
           fi
-          # apksigner prints bare lowercase hex; the pin is in keytool format.
-          ACTUAL=$(grep -oiE 'certificate SHA-256 digest: [0-9a-f]{64}' <<<"$CERTS" \
+
+      # A wrong keystore in 1Password would publish under the wrong identity.
+      # apksigner prints bare lowercase hex; the pin is in keytool format.
+      - name: Verify signing certificate
+        run: |
+          ACTUAL=$(grep -oiE 'certificate SHA-256 digest: [0-9a-f]{64}' "${RUNNER_TEMP}/certs.txt" \
             | awk '{ print $NF }' | sort -u | sed 's/../&:/g; s/:$//' | tr 'a-f' 'A-F' || true)
           if [ "$ACTUAL" != "$SIGNING_CERT_SHA256" ]; then
-            echo "::error::${APK} is signed by '${ACTUAL}', not the pinned release certificate."
+            echo "::error::${RELEASE_APK} is signed by '${ACTUAL}', not the pinned release certificate."
             exit 1
           fi
-          echo "${APK} is signed by the pinned release certificate."
+          echo "${RELEASE_APK} is signed by the pinned release certificate."
 
-      # The notes file carries the package ID and certificate fingerprint into
-      # the draft release.
       - name: Package release APK
         id: apk
         env:
-          APPLICATION_ID: ${{ steps.version.outputs.application-id }}
           TAG: ${{ github.ref_name }}
         run: |
           APK_ASSET="TriplebitApps-${TAG}.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$APK_ASSET"
-          cp app/build/outputs/apk/release/app-release.apk.idsig "${APK_ASSET}.idsig"
-          printf '```\n%s\n%s\n```\n' "$APPLICATION_ID" "$SIGNING_CERT_SHA256" > release-notes.md
+          cp "$RELEASE_APK" "$APK_ASSET"
+          cp "${RELEASE_APK}.idsig" "${APK_ASSET}.idsig"
           echo "path=${APK_ASSET}" >> "$GITHUB_OUTPUT"
+
+      # The notes file carries the package ID and certificate fingerprint into
+      # the draft release.
+      - name: Write release notes
+        run: |
+          APPLICATION_ID=$(sed -n 's/^[[:space:]]*applicationId = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          printf '```\n%s\n%s\n```\n' "$APPLICATION_ID" "$SIGNING_CERT_SHA256" > release-notes.md
 
       # The later jobs take the files from this artifact, not from job outputs:
       # GitHub drops a job output that contains a masked 1Password value, such
