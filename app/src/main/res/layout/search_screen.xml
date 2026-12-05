@@ -49,32 +49,32 @@
             app:singleLine="true">
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/pkg_source_GrapheneOS"
+                android:id="@+id/pkg_source_Triplebit"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/pkg_source_grapheneos" />
+                android:text="@string/pkg_source_triplebit" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/pkg_source_Mirror"
+                android:id="@+id/pkg_source_PrivacyGuides"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/pkg_source_mirror" />
+                android:text="@string/pkg_source_privacy_guides" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/pkg_source_Google"
+                android:id="@+id/pkg_source_JonahAragon"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/pkg_source_google" />
+                android:text="@string/pkg_source_jonah_aragon" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/pkg_source_GrapheneOS_Build"
+                android:id="@+id/pkg_source_Other"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/pkg_source_grapheneos_build" />
+                android:text="@string/pkg_source_other" />
 
         </com.google.android.material.chip.ChipGroup>
 

@@ -69,7 +69,7 @@
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="@+id/pkg_name"
             app:layout_constraintTop_toBottomOf="@+id/pkg_name"
-            tools:text="@string/pkg_source_grapheneos" />
+            tools:text="@string/pkg_source_triplebit" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/status"

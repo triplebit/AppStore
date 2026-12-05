@@ -141,10 +141,10 @@ fun findRPackage(variants: List<RPackage>, channel: ReleaseChannel): RPackage {
 }
 
 enum class PackageSource(@param:StringRes val uiName: Int) {
-    GrapheneOS(R.string.pkg_source_grapheneos),
-    GrapheneOS_build(R.string.pkg_source_grapheneos_build),
-    Mirror(R.string.pkg_source_mirror),
-    Google(R.string.pkg_source_google),
+    Triplebit(R.string.pkg_source_triplebit),
+    PrivacyGuides(R.string.pkg_source_privacy_guides),
+    JonahAragon(R.string.pkg_source_jonah_aragon),
+    Other(R.string.pkg_source_other),
 }
 
 class RPackageGroup(val name: String) {
@@ -160,12 +160,10 @@ class RPackageContainer(val repo: Repo, val packageName: String,
                         json: JSONObject)
 {
     val description = json.opt("description") as String?
-    val source: PackageSource = (json.opt("source") as String?).let {
-        if (it != null) {
-            PackageSource.valueOf(it)
-        } else {
-            PackageSource.GrapheneOS_build
-        }
+    // A name this version does not know must not make the whole repository unreadable, or a
+    // new source could never be added: such a package is listed under Other.
+    val source: PackageSource = (json.opt("source") as String?).let { name ->
+        PackageSource.entries.find { it.name == name } ?: PackageSource.Other
     }
 
     // whether this is a resource-only package. enforced during package installation

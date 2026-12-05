@@ -58,10 +58,10 @@ class SearchScreen : PackageListFragment<SearchScreenBinding>() {
         }
 
         val srcFilters = mapOf(
-            views.pkgSourceGrapheneOS to PackageSource.GrapheneOS,
-            views.pkgSourceMirror to PackageSource.Mirror,
-            views.pkgSourceGoogle to PackageSource.Google,
-            views.pkgSourceGrapheneOSBuild to PackageSource.GrapheneOS_build,
+            views.pkgSourceTriplebit to PackageSource.Triplebit,
+            views.pkgSourcePrivacyGuides to PackageSource.PrivacyGuides,
+            views.pkgSourceJonahAragon to PackageSource.JonahAragon,
+            views.pkgSourceOther to PackageSource.Other,
         )
 
         model.selectedSources.observe(viewLifecycleOwner) { filters ->
