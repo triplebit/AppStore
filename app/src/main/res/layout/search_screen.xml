@@ -70,6 +70,13 @@
                 android:text="@string/pkg_source_jonah_aragon" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/pkg_source_Mirror"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pkg_source_mirror" />
+
+            <com.google.android.material.chip.Chip
                 android:id="@+id/pkg_source_Other"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"

@@ -33,6 +33,7 @@
     <string name="pkg_source_triplebit">Triplebit</string>
     <string name="pkg_source_privacy_guides">Privacy Guides</string>
     <string name="pkg_source_jonah_aragon">Jonah Aragon</string>
+    <string name="pkg_source_mirror">Mirror</string>
     <string name="pkg_source_other">Other</string>
 
     <string name="settings">Settings</string>

@@ -61,6 +61,7 @@ class SearchScreen : PackageListFragment<SearchScreenBinding>() {
             views.pkgSourceTriplebit to PackageSource.Triplebit,
             views.pkgSourcePrivacyGuides to PackageSource.PrivacyGuides,
             views.pkgSourceJonahAragon to PackageSource.JonahAragon,
+            views.pkgSourceMirror to PackageSource.Mirror,
             views.pkgSourceOther to PackageSource.Other,
         )
 

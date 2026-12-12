@@ -144,6 +144,7 @@ enum class PackageSource(@param:StringRes val uiName: Int) {
     Triplebit(R.string.pkg_source_triplebit),
     PrivacyGuides(R.string.pkg_source_privacy_guides),
     JonahAragon(R.string.pkg_source_jonah_aragon),
+    Mirror(R.string.pkg_source_mirror),
     Other(R.string.pkg_source_other),
 }
 
