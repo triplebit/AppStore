@@ -43,7 +43,7 @@ android {
         applicationId = "org.triplebit.apps"
         minSdk = 31
         targetSdk = 37
-        versionCode = 38
+        versionCode = 39
         versionName = versionCode.toString()
 
         buildConfigField(String::class.java.name, "REPO_BASE_URL",
